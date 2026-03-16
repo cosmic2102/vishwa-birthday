@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday!</title>
+    <!-- Handwritten fonts from Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&family=La+Belle+Aurore&family=Nothing+You+Could+Do&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --paper-bg: #f9f6f0;
+            --paper-border: #e6e0d4;
+            --ink-color: #2b2825;
+            --faint-ink: #544d47;
+            --accent-pink: #d8a7b1;
+            --accent-brown: #8b6b5d;
+            --accent-green: #9fb29b;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #dcd4c6;
+            /* Slightly darker outer desk surface */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Caveat', cursive;
+            color: var(--ink-color);
+            /* Outer subtle grain */
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E");
+            overflow-x: hidden;
+        }
+
+        /* The Journal Page */
+        .journal-container {
+            background-color: var(--paper-bg);
+            width: 90%;
+            max-width: 850px;
+            min-height: 90vh;
+            margin: 50px auto;
+            position: relative;
+            /* Stacked box shadows for physical uneven paper look */
+            box-shadow:
+                -2px 2px 8px rgba(0, 0, 0, 0.06),
+                -8px 8px 16px rgba(0, 0, 0, 0.04),
+                inset 10px 0 30px rgba(255, 255, 255, 0.6),
+                inset -5px 0 15px rgba(0, 0, 0, 0.02);
+            border-radius: 3px 6px 8px 4px;
+            padding: 60px 70px 80px 70px;
+            box-sizing: border-box;
+            /* Inner paper texture (grain) */
+            background-image:
+                linear-gradient(90deg, transparent 96%, rgba(0, 0, 0, 0.02) 100%),
+                url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter2'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter2)' opacity='0.04'/%3E%3C/svg%3E");
+
+            /* Initial state for fade-in */
+            opacity: 0;
+            transform: translateY(15px);
+            transition: opacity 2s ease-out, transform 2s ease-out;
+        }
+
+        .journal-container.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Spine shadow */
+        .journal-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 40px;
+            background: linear-gradient(to right, rgba(0, 0, 0, 0.08), transparent);
+            border-radius: 3px 0 0 4px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        header {
+            position: relative;
+            margin-bottom: 50px;
+            z-index: 2;
+        }
+
+        h1 {
+            font-family: 'La Belle Aurore', cursive;
+            font-size: 3.5rem;
+            margin: 0;
+            color: var(--ink-color);
+            transform: rotate(-1.5deg);
+            letter-spacing: 0.5px;
+            text-shadow: 0.5px 0.5px 1px rgba(0, 0, 0, 0.1);
+        }
+
+        .date {
+            font-family: 'Nothing You Could Do', cursive;
+            font-size: 1.1rem;
+            position: absolute;
+            top: -20px;
+            right: 10px;
+            color: var(--faint-ink);
+            transform: rotate(2deg);
+        }
+
+        /* The Heartfelt Letter */
+        .letter {
+            font-size: 1.7rem;
+            line-height: 1.9;
+            margin-bottom: 60px;
+            max-width: 650px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .letter p {
+            margin-bottom: 25px;
+            transform: rotate(-0.5deg);
+        }
+
+        .letter p:nth-child(even) {
+            transform: rotate(0.5deg);
+            padding-left: 10px;
+        }
+
+        .letter p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Photos Section */
+        .photos-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            justify-content: center;
+            margin-bottom: 70px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .polaroid {
+            background: #fcfbf9;
+            padding: 12px 12px 35px 12px;
+            box-shadow:
+                2px 4px 12px rgba(0, 0, 0, 0.1),
+                1px 1px 3px rgba(0, 0, 0, 0.05);
+            width: 200px;
+            position: relative;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            border-radius: 2px;
+        }
+
+        .polaroid:hover {
+            transform: scale(1.04) rotate(0deg) !important;
+            box-shadow: 4px 8px 20px rgba(0, 0, 0, 0.15);
+            z-index: 10;
+        }
+
+        .polaroid:nth-child(1) {
+            transform: rotate(-4deg) translateY(10px);
+        }
+
+        .polaroid:nth-child(2) {
+            transform: rotate(3deg) translateY(-5px);
+            margin-top: 20px;
+        }
+
+        .polaroid:nth-child(3) {
+            transform: rotate(-2deg) translateY(15px);
+        }
+
+        .polaroid img {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            /* Filter to make it look slightly vintage and faded */
+            filter: sepia(15%) contrast(90%) brightness(1.05);
+            border-radius: 1px;
+        }
+
+        .polaroid .caption {
+            font-family: 'Nothing You Could Do', cursive;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 1.1rem;
+            color: var(--ink-color);
+            transform: rotate(-1deg);
+        }
+
+        /* Paper Tape Details */
+        .tape {
+            position: absolute;
+            width: 80px;
+            height: 25px;
+            background-color: rgba(244, 238, 222, 0.7);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-3deg);
+            z-index: 5;
+            backdrop-filter: blur(2px);
+            border-left: 2px dashed rgba(0, 0, 0, 0.05);
+            border-right: 2px dashed rgba(0, 0, 0, 0.05);
+        }
+
+        .tape.tape-2 {
+            transform: translateX(-50%) rotate(4deg);
+            width: 70px;
+            background-color: rgba(230, 220, 210, 0.6);
+        }
+
+        .tape.tape-3 {
+            transform: translateX(-50%) rotate(-5deg);
+            width: 85px;
+            background-color: rgba(235, 225, 230, 0.6);
+        }
+
+        .tape.tape-4 {
+            top: auto;
+            bottom: -12px;
+            transform: translateX(-50%) rotate(2deg);
+            width: 60px;
+            background-color: rgba(210, 225, 215, 0.5);
+        }
+
+        /* Scrapbook Decor Elements */
+        .decor {
+            position: absolute;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .flower {
+            bottom: 30px;
+            right: 20px;
+            width: 180px;
+            transform: rotate(-15deg);
+            mix-blend-mode: multiply;
+            opacity: 0.85;
+            filter: contrast(0.9) sepia(20%);
+        }
+
+        .doodle {
+            font-family: 'Nothing You Could Do', cursive;
+            opacity: 0.6;
+        }
+
+        .doodle-heart {
+            top: 40px;
+            right: 60px;
+            font-size: 2.5rem;
+            color: var(--accent-pink);
+            transform: rotate(15deg);
+        }
+
+        .doodle-heart-2 {
+            bottom: 140px;
+            left: 50px;
+            font-size: 1.8rem;
+            color: var(--accent-brown);
+            transform: rotate(-20deg);
+        }
+
+        .doodle-star {
+            top: 180px;
+            right: 40px;
+            font-size: 1.5rem;
+            color: #d4b872;
+            transform: rotate(20deg);
+        }
+
+        .smudge {
+            width: 60px;
+            height: 40px;
+            background: rgba(43, 40, 37, 0.04);
+            border-radius: 50%;
+            filter: blur(8px);
+            top: 250px;
+            left: 30px;
+        }
+
+        .pencil-line {
+            width: 120px;
+            height: 2px;
+            background: rgba(43, 40, 37, 0.1);
+            bottom: 220px;
+            right: 150px;
+            transform: rotate(-5deg);
+            border-radius: 50%;
+        }
+
+        /* Interaction Details */
+        .btn-container {
+            text-align: center;
+            margin-top: 40px;
+            position: relative;
+            z-index: 5;
+        }
+
+        button {
+            background: transparent;
+            border: 2px solid var(--accent-brown);
+            border-radius: 2px;
+            padding: 12px 25px;
+            font-family: 'Caveat', cursive;
+            font-size: 1.4rem;
+            color: var(--accent-brown);
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            /* Uneven border look */
+            border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+        }
+
+        button:hover {
+            background: var(--accent-brown);
+            color: var(--paper-bg);
+            transform: scale(1.02);
+        }
+
+        button::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transform: skewX(-20deg);
+            transition: 0.5s;
+        }
+
+        button:hover::after {
+            left: 150%;
+        }
+
+        .hidden-message {
+            text-align: center;
+            font-family: 'La Belle Aurore', cursive;
+            font-size: 1.8rem;
+            color: var(--faint-ink);
+            margin-top: 0;
+            opacity: 0;
+            max-height: 0;
+            transition: opacity 1.5s ease, margin-top 1.5s ease;
+            overflow: hidden;
+            transform: rotate(-1deg);
+        }
+
+        .hidden-message.reveal {
+            opacity: 1;
+            max-height: 300px;
+            margin-top: 30px;
+        }
+
+        .heart-icon {
+            color: var(--accent-pink);
+            font-size: 1.2em;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .journal-container {
+                padding: 40px 30px;
+                margin: 20px auto;
+                width: 95%;
+            }
+
+            h1 {
+                font-size: 2.8rem;
+            }
+
+            .letter {
+                font-size: 1.4rem;
+            }
+
+            .photos-section {
+                gap: 30px;
+            }
+
+            .flower {
+                width: 120px;
+            }
+
+            .doodle-star,
+            .smudge,
+            .pencil-line {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .polaroid {
+                width: 220px;
+            }
+
+            .polaroid img {
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="journal-container" id="journal">
+        <!-- Decor Elements -->
+        <div class="decor doodle doodle-heart">♡</div>
+        <div class="decor doodle doodle-heart-2">♡</div>
+        <div class="decor doodle doodle-star">✧</div>
+        <div class="decor smudge"></div>
+        <div class="decor pencil-line"></div>
+
+        <!-- Pressed flower illustration -->
+        <img class="decor flower" src="flower.png" alt="Pressed flower detail">
+
+        <header>
+            <div class="date" id="currentDate"></div>
+            <!-- Title -->
+            <h1>Happy Birthday, Vishwa</h1>
+        </header>
+
+        <!-- Main Letter section -->
+        <section class="letter">
+            <p>I wanted to leave you a small note tonight (Actual gift thoda delay hoga but ha...).</p>
+            <p>This year hasn’t been the easiest one for you, and I’ve seen how much strength it took to keep going.
+                Even on the quiet days when things felt heavy, you still managed to be kind, thoughtful, and present for
+                the people around you. That says a lot about the kind of person you are.</p>
+            <p>I hope this birthday reminds you of something simple but important — you matter more than you realize.
+                Your presence, your laughter, your honesty… all of it makes the world around you better.</p>
+            <p>I’m far away right now, but I still wanted the first moments of your birthday to start with this little
+                reminder: you are appreciated, you are valued, and I’m really glad you exist.</p>
+            <p>Happy Birthday. More memories, more laughter, and many better days ahead.</p>
+        </section>
+
+        <!-- Polaroids section -->
+        <section class="photos-section">
+            <div class="polaroid">
+                <div class="tape tape-1"></div>
+                <img src="photo1.png" alt="Me not more happy than this before">
+                <div class="caption">Me not more happy than this before.</div>
+            </div>
+            <div class="polaroid">
+                <div class="tape tape-2"></div>
+                <img src="photo2.png" alt="Memories">
+                <div class="caption">One of the best photos ofs us.</div>
+                <div class="tape tape-4"></div>
+            </div>
+            <div class="polaroid">
+                <div class="tape tape-3"></div>
+                <img src="photo3.png" alt="USS">
+                <div class="caption">Just for you.</div>
+            </div>
+        </section>
+
+        <!-- Interaction -->
+        <div class="btn-container">
+            <button id="revealBtn">Open when you need a reminder</button>
+            <div class="hidden-message" id="hiddenMsg">
+                You are deeply loved, today and always. <br> <span class="heart-icon">♡</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Minimal JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set date like a diary entry
+            document.getElementById('currentDate').innerText = "March 17, 2026";
+
+            // Gentle fade-in for the complete journal page
+            setTimeout(() => {
+                document.getElementById('journal').classList.add('visible');
+            }, 400);
+
+            // Button interaction to reveal the hidden short message
+            const btn = document.getElementById('revealBtn');
+            const msg = document.getElementById('hiddenMsg');
+
+            btn.addEventListener('click', () => {
+                msg.classList.add('reveal');
+                btn.style.opacity = '0';
+                btn.style.pointerEvents = 'none';
+                setTimeout(() => {
+                    btn.style.display = 'none';
+                }, 400);
+            });
+        });
+    </script>
+</body>
+
+</html>
